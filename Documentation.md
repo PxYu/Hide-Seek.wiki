@@ -119,9 +119,9 @@ setInterval(function() {
 }, 5 * 1000);
 ```
 
-This function calls `simulateSearch()` every 5 seconds. If keyword pool is not empty, `simulateSearch()` takes care of simulating. Keep in mind that normally a simalating tab will be closed as soon as the randomly clicked page is rendered. But in case that some page takes forever to load and hence block the process, I set a timeout of 10 seconds.
+This function calls `simulateSearch()` every 5 seconds. If keyword pool is not empty, `simulateSearch()` takes care of simulating. Keep in mind that normally a simalating tab will be closed as soon as the randomly clicked page is rendered. But in case that some page takes forever to load and hence blocks the process, I set a timeout of 10 seconds.
 
-One problem I came across is that, some randomly clicked link is actually a url for a file, say, a PDF file. If the program clicks on it, the browser starts downloading the PDF file, which is not what we want. Also, a PDF file does not necessarily exists with urls that end with ".pdf". To address this issue, in the `scripts/content.js`:
+One problem I came across is that, some randomly clicked link is actually a url for a file, say, a PDF file. If the program clicks on it, the browser starts downloading the PDF file, which is not what we want. Also, a PDF file does not necessarily has url that ends with ".pdf". To address this issue, in the `scripts/content.js`:
 
 ```
 // make sure random click does not trigger a download
