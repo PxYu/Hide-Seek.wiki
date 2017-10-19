@@ -84,3 +84,11 @@ If you are using netbeans or other IDEs this should be automatic. **When importi
 
 I am not sure how tomcat works on hcdm server though, but it is definitely feasible because one previous student (Zihan Ni) has done it before. Again, ask guys on the second floor concerning this question. It's just uploading the `.war` file to a certain folder, but I do not know where that folder is. :)
 
+## Chrome extension
+
+The only one thing to change about the extension is in `config.js`. Change `localhost` to the address of hcdm server. 
+
+Some resources to download mentioned above, ICMYI.
++
++
+
