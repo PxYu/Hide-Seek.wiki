@@ -1,4 +1,4 @@
-**This deployment guide is based on the assumption that all modules be deployed on one server.** Slight changes are required otherwise. Please consult guys on the second floor (room 212 as I remember) for problems concerning privileges.
+**This deployment guide is based on the assumption that all modules be deployed on one server.** Slight changes are required otherwise. Please consult guys on the second floor (room 212 as I remember) for problems issues privileges.
 
 ## Database
 
@@ -82,5 +82,5 @@ If you are using netbeans or other IDEs this should be automatic. **When importi
 
 ### Deploy the war file to hcdm Tomcat
 
-I am not sure how tomcat works on hcdm server though, but it is definitely feasible because one previous student (Zihan Ni) has done it before. Again, ask guys on the second floor concerning this question. It's just upload the `.war` file to a certain folder.
+I am not sure how tomcat works on hcdm server though, but it is definitely feasible because one previous student (Zihan Ni) has done it before. Again, ask guys on the second floor concerning this question. It's just uploading the `.war` file to a certain folder, but I do not know where that folder is. :)
 
