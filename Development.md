@@ -17,16 +17,27 @@ For more information on Chrome extension development, I highly recommend [this](
 
 # Understanding by Behaviours
 
-I think the best way to understand an interative program is to break it down by user behaviours. In the following section, I will explain the code that serves each individual bahaviour.
+I think the best way to understand an interactive program is to break it down by user behaviors. In the following section, I will explain the code that serves each individual bahavior.
 
 ## User Behaviours
 
-+ User searchs a keyword
++ User installs the extension
++ User searches a keyword
+    + the moment he hits "click"
+    + the moment the page is done loading
 + User clicks a link on the result page
-+ User turns on/off certain feature or the whole program
++ User turns turns the off-switch
+    + the whole program
+    + re-ranking feature
 + User requests visualization
 
-### 1. User searchs a keyword
+### 1. User installs the program
+
+The first time user installs the program, function `generateUUID()` will be triggered. This function generates a unique user ID, sends it to the servlet (who will store this id into database) and stores it locally in user's machine.
+
+### 2. User searches a keyword
+
+#### 2.1 the moment he hits "click"
 
 Now, given that the extension is turned on, the program should get user's search query, send it along with necessary information to the server, catch returned cover queries, open a new tab for each cover query and randomly click a link on the simulated page. Let's see how it's done with JS code.
 
@@ -61,7 +72,7 @@ This means that content.js will be injected into the web page everytime there is
                 console.log('result', result);
 ```
 
-This part gets the query word and sends it to background page to handle. Then, starting from line 250 in `scripts/background.js`, that function handles the keyword. 
+This part gets the query word and sends it to background page to handle. Then, starting from line 173 in `scripts/background.js`, that function handles the keyword. 
 
 
 ```
@@ -74,37 +85,42 @@ This part gets the query word and sends it to background page to handle. Then, s
 This is used to distinguish between user's search page and simulated search page. A series of different actions will be carried out on those pages, so it's quite important to distinguish. 
 
 ```
+requestHandlers.handle_search = function(data, callback, sender) {
+    var q = data.q;
+    if (simulateTab && simulateTab.id === sender.tab.id) {
+        return callback({ simulate: true });
+    } else {
+        callback({ simulate: false });
+    }
+    if (lastSearch != q) {
+        lastSearch = q;
         if (popupSettings.started) {
             $.ajax({
-                type: 'GET',
-                url: apihost + '/QueryGenerator/QueryGenerator?query=' + q + '&id=' + popupSettings.uuid + '&numcover=4',
+                type: 'POST',
+                url: encodeURI(apihost + '/QueryGenerator/QueryGenerator?action=Q&query=' + q + '&uid=' + popupSettings.uuid + '&numcover=4'),
                 success: function(keywords) {
-                    if (keywords && keywords.length) {
-                        var jsons = JSON.parse(keywords);
-                        // console.log(jsons);
-                        last_generated_topics = [];
-                        $.each(jsons, function(key, value) {
-                            if (key == "input") {
-                                last_user_topic = value;
-                                addTopic(userTopics, value);
-                                addQuery(userQueries, q.replace(/[^A-Za-z0-9]/g, ' '));
-                            } else if (key == "notopic") {
-                                keywordsPools = keywordsPools.concat(value);
-                                addQuery(generatedQueries, value);
-                            } else if (key != "db") {
-                                keywordsPools = keywordsPools.concat(key);
-                                last_generated_topics.push(value);
-                                addTopic(generatedTopics, value);
-                                addQuery(generatedQueries, key);
-                            }
-                        })
+                    last_generated_topics = [];
+                    $.each(keywords, function(key, val) {
+                        console.log(key + ", " + val);
+                        if (key == "input") {
+                            last_user_topic = val;
+                            addTopic(userTopics, val);
+                            addQuery(userQueries, q.replace(/[^A-Za-z0-9]/g, ' '));
+                        } else {
+                            keywordsPools = keywordsPools.concat(key);
+                            last_generated_topics.push(val);
+                            addTopic(generatedTopics, val);
+                            addQuery(generatedQueries, key);
+                        }
                         saveTopics();
                         saveLastTopics();
                         saveQueries();
-                    }
+                    });
                 }
             });
         }
+    }
+}
 ```
 
 This part sends the query, user id and number of cover queries to generated to the remote servlet. You do not have to worry about how this servlet handles your request. The rest of this part serves to save data into storage (store.js imported in `background.html`) and keyword pool. 
@@ -125,23 +141,21 @@ One problem I came across is that, some randomly clicked link is actually a url 
 
 ```
 // make sure random click does not trigger a download
-                    chrome.runtime.sendMessage({
-                        method: 'HEAD',
-                        action: 'A',
-                        url: alist[idx].href,
-                        rank: idx
-                    }, function(response) {
-                        console.log(response.status);
-                        if (response.status == "YES") {
-                            alist[idx].click();
-                        } else {}
-                    });
+chrome.runtime.sendMessage({
+    method: 'HEAD',
+    action: 'A',
+    url: alist[idx].href,
+    rank: idx
+    }, function(response) {
+        console.log(response.status);
+        if (response.status == "YES") {
+            alist[idx].click();
+        } else {}
+});
 ```
 I capture the link to be clicked and send it to the background page. Then in the bgp (short for background page):
 
 ```
-// check url content type: for simulation random click
-chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
     if (request.action == 'A') {
         $.ajax({
             type: request.method,
@@ -157,15 +171,15 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
                 sendResponse({ status: "NO" });
             }
         })
-    } else if (request.action == 'R') {
-        sendResponse({ status: popupSettings.rerank })
     }
-    return true;
-})
 ```
 We use ajax to check the file type behind that certain url. Then the bgp returns the answer to the content script concerning whether that link is clickable. You might wonder why go through the bgp? Seems much trouble huh? Well, that is because content script cannot fire http request. It is called cross-origin requests, which are prohibited.
 
-### 2. User clicks a link on the result page
+#### 2.2 the moment the page is done loading
+
+When the result page is done loading, our program scans the page and sends snippets attached to the links to the servlet. In return, the program receives a array of integer that represents the way we are going to re-rank the items on this page. 
+
+### 3. User clicks a link on the result page
 
 When a user clicks a link, the extension sends what he/she clicks to the server.
 
@@ -200,11 +214,11 @@ In `scripts/content.js`:
 
 This request is handled by "query_generator" in the bgp. And see line 86 in `scripts/background.js`. It's quite self-explanatory.
 
-### 3. User turns on/off certain feature or the whole program
+### 4. User turns on/off certain feature or the whole program
 
 This part is also quite easy. For now you only have to worry about the off switch of the whole program. The statue of the program is stored with `store.js`. And the button in the popup window changes the state. Read `popup.html` and `scripts/popup.js`.
 
-### 4. User requests visualization
+### 5. User requests visualization
 
 This is really kind of difficult to explain. The difficult part I guess is how to organize the hierarchical topics. Each cover query has a topic, which is something like "xxa/xxb/xxc". What happens in `viz/firstchart.js` is basically parsing this hierarchical data. It's rare you might touch this part, so my recommendation is to leave this part alone.
 
