@@ -9,7 +9,7 @@ First step is to set up the database. We need a mysql database with three tables
 CREATE TABLE Users (
     userID varchar(48) NOT NULL,
     -- user's profile which is a json file converted to a string
-    profile MEDIUMTEXT DEFAULT "",
+    profile MEDIUMTEXT,
     PRIMARY KEY (userID)
 );
 
