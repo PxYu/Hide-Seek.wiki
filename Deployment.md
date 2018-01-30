@@ -32,9 +32,11 @@ CREATE TABLE Queries (
 CREATE TABLE Clicks (
     userID varchar(48) NOT NULL,
     url varchar(255) NOT NULL,
+    title varchar(255) NOT NULL,
     query varchar(100) NOT NULL,
     -- (1: user click, 0: simulation click)
     tag int NOT NULL,
+    idx int NOT NULL,
     time varchar(100) NOT NULL,
     FOREIGN KEY (userID) REFERENCES Users(userID)
 );
