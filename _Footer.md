@@ -1,1 +1,1 @@
-Please contact me by pxyuwhu@gmail.com if there're any questions.
+Please contact me by puxuanyu@umass.edu if there're any questions.
