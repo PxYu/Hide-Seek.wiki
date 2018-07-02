@@ -6,7 +6,7 @@ First step is to set up the database. We need a mysql database with three tables
 
 ```mysql
 -- keep each user profiles
-CREATE TABLE Users (
+CREATE TABLE users (
     userID varchar(48) NOT NULL,
     -- user's profile which is a json file converted to a string
     profile MEDIUMTEXT,
@@ -14,7 +14,7 @@ CREATE TABLE Users (
 );
 
 -- keep each user's query history
-CREATE TABLE Queries (
+CREATE TABLE queries (
     -- actionID is a shorter version of session
     actionID int NOT NULL,
     sessionID int NOT NULL,
@@ -29,7 +29,7 @@ CREATE TABLE Queries (
 );
 
 -- keep each click, including users' and simulated ones
-CREATE TABLE Clicks (
+CREATE TABLE clicks (
     userID varchar(48) NOT NULL,
     url varchar(255) NOT NULL,
     title varchar(255) NOT NULL,
