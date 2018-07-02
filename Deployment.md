@@ -25,7 +25,7 @@ CREATE TABLE queries (
     tag int NOT NULL,
     userID varchar(48) NOT NULL,
     time varchar(100) NOT NULL,
-    FOREIGN KEY (userID) REFERENCES Users(userID)
+    FOREIGN KEY (userID) REFERENCES users(userID)
 );
 
 -- keep each click, including users' and simulated ones
@@ -38,7 +38,7 @@ CREATE TABLE clicks (
     tag int NOT NULL,
     idx int NOT NULL,
     time varchar(100) NOT NULL,
-    FOREIGN KEY (userID) REFERENCES Users(userID)
+    FOREIGN KEY (userID) REFERENCES users(userID)
 );
 ```
 
